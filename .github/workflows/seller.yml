@@ -26,9 +26,11 @@ jobs:
         run: curl -fsSL https://geyzr.com/install.sh | sudo sh -s -- --rentals --disk-gb 20
       - name: Allow rentals and show the code
         run: |
-          sudo sed -i 's/"allow_rentals": *false/"allow_rentals": true/' /var/lib/geyzr/policy.json
-          sudo systemctl restart geyzr-agent
-          sleep 8
+          if ! sudo geyzr-agent allow-rentals; then # versions before 0.4.9
+            sudo geyzr-agent resume
+            sudo sed -i 's/"allow_rentals": *false/"allow_rentals": true/' /var/lib/geyzr/policy.json
+          fi
+          for i in $(seq 1 30); do sudo geyzr-agent status | grep -q "and type" && break; sleep 1; done
           sudo geyzr-agent status | tee status.txt
       - uses: actions/upload-artifact@v4
         with:
