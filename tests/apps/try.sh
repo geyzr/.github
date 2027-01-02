@@ -11,7 +11,7 @@ docker cp "$app.sh" try:/root/app.sh
 docker exec try sh -c 'for p in swapon mkswap; do printf "#!/bin/sh\nexit 0\n" > /usr/local/sbin/$p && chmod +x /usr/local/sbin/$p; done'
 # shellcheck disable=SC2086 # a list of names
 docker exec -e DEBIAN_FRONTEND=noninteractive try sh -c "apt-get -q update && apt-get -q install -y --no-install-recommends $packages" >/tmp/apt.log 2>&1 || { tail -20 /tmp/apt.log; exit 1; }
-hide() { sed -E "s/(password is ').*/\1(hidden)/; s#(app:)[0-9a-f]+@#\1(hidden)@#"; }
+hide() { sed -E "s/(password is '?).*/\1(hidden)/; s#(app:)[0-9a-f]+@#\1(hidden)@#"; }
 answers() {
 	for _ in $(seq 90); do docker exec try timeout 2 bash -c "</dev/tcp/127.0.0.1/$port" 2>/dev/null && return; sleep 1; done
 	echo "$app does not answer on port $port"
@@ -22,7 +22,7 @@ start=$SECONDS
 timeout 900 docker exec -w /root try bash /root/app.sh 2>&1 </dev/null | hide
 echo "installed in $((SECONDS - start)) s"
 answers
-timeout 300 docker exec -w /root try bash /root/app.sh </dev/null 2>&1 | hide | tail -3
+timeout 300 docker exec -w /root try bash -x /root/app.sh </dev/null >/tmp/again.log 2>&1 || { hide </tmp/again.log | tail -15; exit 1; }
 echo "a second setup does no harm"
 docker restart -t 5 try >/dev/null
 answers
