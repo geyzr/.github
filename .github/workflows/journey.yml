@@ -1,0 +1,42 @@
+name: journey
+
+# One real journey on every system: install geyzr, rent the smallest box, work in it, back it up, delete it.
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  journey:
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel, windows-latest, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Install on Linux or macOS
+        if: runner.os != 'Windows'
+        run: |
+          curl -fsSL --retry 3 https://geyzr.com/cli.sh -o cli.sh
+          sh cli.sh
+      - name: Install on Windows
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: irm https://geyzr.com/cli.ps1 | iex
+      - name: The journey
+        if: runner.os != 'Windows'
+        env:
+          GEYZR_TOKEN: ${{ secrets.GEYZR_JOURNEY_TOKEN }}
+        run: python3 -u tests/journey.py "$HOME/.local/bin/geyzr"
+      - name: The journey on Windows
+        if: runner.os == 'Windows'
+        shell: powershell
+        env:
+          GEYZR_TOKEN: ${{ secrets.GEYZR_JOURNEY_TOKEN }}
+          PYTHONUTF8: "1"
+        run: python -u tests/journey.py "$env:LOCALAPPDATA\Programs\Geyzr cli\geyzr.exe"
