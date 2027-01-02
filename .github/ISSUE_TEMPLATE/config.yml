@@ -1,0 +1,14 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation
+    url: https://geyzr.com/docs
+    about: How to rent, connect, pay, automate and sell.
+  - name: Help with your account, a box or a payment
+    url: https://geyzr.com/contact
+    about: Chat or a ticket. Do not use a public issue for this.
+  - name: Security hole
+    url: https://github.com/geyzr/.github/blob/main/SECURITY.md
+    about: Report it privately.
+  - name: Abuse by something that runs on Geyzr
+    url: https://geyzr.com/abuse
+    about: Attacks, spam, fake pages or anything against the law.

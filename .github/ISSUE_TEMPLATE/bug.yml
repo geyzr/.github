@@ -1,0 +1,38 @@
+name: Bug
+description: Something in this repository does not work
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is public. Do not put keys, tokens, passwords or box addresses here.
+        For a security hole, do not open an issue: write to support@geyzr.com.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to see it
+      description: The commands you ran, in order.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: Your own computer or a Geyzr box, its system, and the Docker or compiler version.
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      render: text
