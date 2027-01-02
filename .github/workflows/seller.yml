@@ -1,0 +1,51 @@
+name: seller
+
+# Sets a fresh Linux computer up for renting out boxes, the way the selling page says, and keeps it for a while, so that
+# we can rent it ourselves. Only its owner sees a new machine. Removes everything at the end.
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: How long the machine stays
+        default: "15"
+
+permissions: {}
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Take away the Docker that is on this computer
+        run: |
+          sudo systemctl disable --now docker.socket docker containerd || true
+          sudo apt-get purge -y -q 'docker*' 'containerd*' moby-engine moby-cli moby-containerd moby-runc moby-buildx moby-compose > /dev/null 2>&1 || true
+          sudo rm -rf /var/lib/docker /var/lib/containerd /etc/docker
+          command -v docker || echo "no docker"
+      - name: Set it up
+        run: curl -fsSL https://geyzr.com/install.sh | sudo sh -s -- --rentals --disk-gb 20
+      - name: Allow rentals and show the code
+        run: |
+          sudo sed -i 's/"allow_rentals": *false/"allow_rentals": true/' /var/lib/geyzr/policy.json
+          sudo systemctl restart geyzr-agent
+          sleep 8
+          sudo geyzr-agent status | tee status.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: status
+          path: status.txt
+          retention-days: 1
+      - name: Stay
+        env:
+          MINUTES: ${{ inputs.minutes }}
+        run: |
+          for i in $(seq 1 "$MINUTES"); do sleep 60; done
+          sudo geyzr-agent status
+      - name: What it said
+        if: always()
+        run: sudo journalctl -u geyzr-agent --no-pager | tail -60; sudo geyzr-agent doctor || true
+      - name: Remove it
+        if: always()
+        run: |
+          sudo sh /usr/local/lib/geyzr/uninstall.sh
+          test ! -e /usr/local/bin/geyzr-agent
