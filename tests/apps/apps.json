@@ -18,5 +18,10 @@
   "app": "n8n",
   "port": 5678,
   "packages": "curl ca-certificates xz-utils"
+ },
+ {
+  "app": "wordpress",
+  "port": 8080,
+  "packages": "nginx php-fpm php-mysql php-gd php-xml php-mbstring php-curl php-zip php-intl mariadb-server curl ca-certificates"
  }
 ]
