@@ -1,0 +1,28 @@
+name: apps
+
+# The ready apps install what is newest today. This installs each one every day, so that we see it first when a new version breaks.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 7 * * *"
+
+permissions: {}
+
+jobs:
+  apps:
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [git-server, uptime-kuma, postgres, n8n]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Install, set up again, restart
+        env:
+          APP: ${{ matrix.app }}
+        run: |
+          read -r port packages < <(jq -r --arg a "$APP" '.[] | select(.app == $a) | "\(.port) \(.packages)"' tests/apps/apps.json)
+          bash tests/apps/try.sh "$APP" "$port" "$packages"

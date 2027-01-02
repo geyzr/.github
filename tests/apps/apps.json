@@ -1,0 +1,22 @@
+[
+ {
+  "app": "git-server",
+  "port": 3000,
+  "packages": "curl git git-lfs ca-certificates"
+ },
+ {
+  "app": "uptime-kuma",
+  "port": 3001,
+  "packages": "curl ca-certificates xz-utils iputils-ping"
+ },
+ {
+  "app": "postgres",
+  "port": 5432,
+  "packages": "postgresql ca-certificates"
+ },
+ {
+  "app": "n8n",
+  "port": 5678,
+  "packages": "curl ca-certificates xz-utils"
+ }
+]
